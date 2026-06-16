@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>San Juan Madera APP | Cotizador y Panel Comercial</title>
+  <meta name="description" content="Web APP demo para venta de maderas y arcillas en todo Chile con catálogo online, cotizador, vendedores, reportes y panel administrador.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="#inicio" aria-label="Inicio">
+      <img src="assets/logo.svg" alt="Logo San Juan">
+      <span>San Juan Madera APP</span>
+    </a>
+    <nav class="nav">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#cotizador">Cotizador</a>
+      <a href="#admin">Administrador</a>
+      <a href="#reportes">Reportes</a>
+    </nav>
+    <button id="installBtn" class="btn ghost small">Instalar APP</button>
+  </div>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Demo comercial para presentar al cliente</span>
+        <h1>Venta de madera y arcillas en línea, con cotizaciones automáticas y control de vendedores.</h1>
+        <p>Catálogo actualizado desde Excel, cotizador con IVA, reportes, panel administrador, códigos de vendedor y seguimiento comercial para vender en todo Chile.</p>
+        <div class="hero-actions">
+          <a href="#cotizador" class="btn primary">Crear cotización</a>
+          <a href="#admin" class="btn">Entrar al panel</a>
+        </div>
+        <div class="metrics">
+          <article><strong id="kpiProducts">0</strong><span>productos cargados</span></article>
+          <article><strong>19%</strong><span>IVA automático</span></article>
+          <article><strong>Chile</strong><span>venta nacional</span></article>
+        </div>
+      </div>
+      <div class="hero-card">
+        <img src="assets/madera_bundle.png" alt="Madera para construcción">
+        <div class="floating-card">
+          <b>Panel en tiempo real</b>
+          <span>Vendedores, cotizaciones, ventas y stock visible desde el navegador.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section grid-3" id="solucion">
+      <article class="feature">
+        <span>01</span>
+        <h3>Catálogo online</h3>
+        <p>Productos de madera, forros, tinglados, pisos, arcillas y revestimientos precargados desde los Excel subidos.</p>
+      </article>
+      <article class="feature">
+        <span>02</span>
+        <h3>Cotizaciones automáticas</h3>
+        <p>El vendedor elige productos, cantidades y datos del cliente. La APP calcula neto, IVA, total y genera comprobante imprimible.</p>
+      </article>
+      <article class="feature">
+        <span>03</span>
+        <h3>Administrador con clave</h3>
+        <p>Control de precios, stock, vendedores, carga Excel, reportes y registro de ventas por código comercial.</p>
+      </article>
+    </section>
+
+    <section id="catalogo" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Catálogo digital</span>
+          <h2>Productos disponibles</h2>
+        </div>
+        <div class="search-row">
+          <input id="searchProduct" type="search" placeholder="Buscar por nombre, código o tipo...">
+          <select id="categoryFilter"></select>
+        </div>
+      </div>
+      <div id="categoryChips" class="chips"></div>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+
+    <section id="cotizador" class="section quote-layout">
+      <div class="quote-left">
+        <span class="eyebrow">Cotizador online</span>
+        <h2>Crear presupuesto para constructoras y clientes</h2>
+        <form id="clientForm" class="form-card">
+          <div class="form-grid">
+            <label>Nombre cliente<input name="cliente" required placeholder="Nombre y apellido"></label>
+            <label>Empresa / Constructora<input name="empresa" placeholder="Nombre empresa"></label>
+            <label>RUT<input name="rut" placeholder="Opcional"></label>
+            <label>WhatsApp<input name="telefono" required placeholder="+56 9 ..."></label>
+            <label>Correo<input name="correo" type="email" placeholder="cliente@correo.cl"></label>
+            <label>Región / comuna<input name="region" placeholder="Ej: Santiago, RM"></label>
+          </div>
+          <label>Descripción del proyecto<textarea name="mensaje" placeholder="Ej: cotizar madera para obra, terraza, techumbre, revestimiento..."></textarea></label>
+        </form>
+
+        <div class="form-card">
+          <div class="quote-product-row">
+            <select id="quoteProduct"></select>
+            <input id="quoteQty" type="number" min="1" value="1">
+            <button id="addToQuote" class="btn primary" type="button">Agregar</button>
+          </div>
+          <div class="quote-product-row">
+            <select id="quoteSeller"></select>
+            <input id="discountInput" type="number" min="0" max="100" value="0" placeholder="Descuento %">
+            <input id="deliveryInput" type="number" min="0" value="0" placeholder="Despacho $">
+          </div>
+          <div id="quoteItems" class="quote-items"></div>
+        </div>
+      </div>
+
+      <aside class="quote-summary">
+        <h3>Resumen cotización</h3>
+        <div class="summary-line"><span>Subtotal neto</span><strong id="subtotalNeto">$0</strong></div>
+        <div class="summary-line"><span>Descuento</span><strong id="discountAmount">$0</strong></div>
+        <div class="summary-line"><span>IVA 19%</span><strong id="ivaAmount">$0</strong></div>
+        <div class="summary-line"><span>Despacho</span><strong id="deliveryAmount">$0</strong></div>
+        <div class="summary-total"><span>Total</span><strong id="grandTotal">$0</strong></div>
+        <button id="saveQuote" class="btn primary wide">Guardar cotización</button>
+        <button id="printQuote" class="btn wide">Imprimir / PDF</button>
+        <button id="whatsappQuote" class="btn whatsapp wide">Enviar por WhatsApp</button>
+        <p class="hint">Las cotizaciones quedan guardadas en el navegador. Para producción multiusuario se conecta Supabase o Firebase.</p>
+      </aside>
+    </section>
+
+    <section id="admin" class="section admin-section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Acceso privado</span>
+          <h2>Panel de administrador</h2>
+          <p class="muted">Usuario demo: <b>admin@sanjuan.cl</b> · Clave demo: <b>SANJUAN2026</b></p>
+        </div>
+        <button id="logoutBtn" class="btn ghost small hidden">Cerrar sesión</button>
+      </div>
+
+      <div id="loginPanel" class="login-card">
+        <h3>Ingresar con clave de administrador</h3>
+        <div class="form-grid">
+          <label>Correo administrador<input id="adminUser" type="email" value="admin@sanjuan.cl"></label>
+          <label>Clave<input id="adminPass" type="password" placeholder="Clave de acceso"></label>
+        </div>
+        <button id="loginBtn" class="btn primary">Ingresar</button>
+        <p id="loginMsg" class="msg"></p>
+      </div>
+
+      <div id="adminPanel" class="admin-panel hidden">
+        <div class="tabs">
+          <button class="tab active" data-tab="productosAdmin">Productos</button>
+          <button class="tab" data-tab="vendedoresAdmin">Vendedores</button>
+          <button class="tab" data-tab="excelAdmin">Subir Excel</button>
+          <button class="tab" data-tab="ventasAdmin">Ventas</button>
+          <button class="tab" data-tab="configAdmin">Configuración</button>
+        </div>
+
+        <div id="productosAdmin" class="tab-panel active">
+          <h3>Agregar / editar productos</h3>
+          <form id="productForm" class="form-card">
+            <input type="hidden" name="editIndex">
+            <div class="form-grid">
+              <label>Código<input name="codigo" required placeholder="Ej: SC012"></label>
+              <label>Producto<input name="nombre" required placeholder="Nombre producto"></label>
+              <label>Categoría<input name="categoria" required placeholder="Ej: Pino seco cepillado"></label>
+              <label>Tipo<input name="tipo" placeholder="Cepillado / Elaborado / Impregnado"></label>
+              <label>Precio neto<input name="precio_unitario_neto" required type="number" min="0"></label>
+              <label>Stock<input name="stock" type="number" min="0" value="100"></label>
+              <label>Piezas por paquete<input name="piezas_paquete" type="text"></label>
+              <label>Valor paquete neto<input name="valor_paquete_neto" type="number" min="0"></label>
+            </div>
+            <button class="btn primary" type="submit">Guardar producto</button>
+            <button id="resetProductForm" class="btn" type="button">Limpiar</button>
+          </form>
+          <div class="table-wrap"><table id="adminProductTable"></table></div>
+        </div>
+
+        <div id="vendedoresAdmin" class="tab-panel">
+          <h3>Control de vendedores y códigos</h3>
+          <form id="sellerForm" class="form-card">
+            <div class="form-grid">
+              <label>Nombre vendedor<input name="nombre" required placeholder="Ej: Constanza"></label>
+              <label>Código vendedor<input name="codigo" required placeholder="Ej: V001"></label>
+              <label>WhatsApp<input name="telefono" placeholder="+56 9 ..."></label>
+              <label>Correo<input name="correo" type="email" placeholder="vendedor@correo.cl"></label>
+            </div>
+            <button class="btn primary" type="submit">Agregar vendedor</button>
+          </form>
+          <div class="table-wrap"><table id="sellerTable"></table></div>
+        </div>
+
+        <div id="excelAdmin" class="tab-panel">
+          <h3>Subir precios por Excel</h3>
+          <div class="upload-box">
+            <input id="excelInput" type="file" accept=".xlsx,.xls,.csv">
+            <p>La APP leerá el Excel, buscará columnas o filas con <b>código, descripción, tipo y precio unitario</b>, y actualizará la base local.</p>
+            <button id="importExcelBtn" class="btn primary">Importar Excel</button>
+            <button id="exportDataBtn" class="btn">Exportar respaldo JSON</button>
+            <button id="resetDemoBtn" class="btn danger">Restaurar demo inicial</button>
+          </div>
+          <div id="importLog" class="import-log"></div>
+        </div>
+
+        <div id="ventasAdmin" class="tab-panel">
+          <h3>Ventas y cotizaciones registradas</h3>
+          <div class="table-wrap"><table id="quotesTable"></table></div>
+        </div>
+
+        <div id="configAdmin" class="tab-panel">
+          <h3>Configuración comercial</h3>
+          <form id="settingsForm" class="form-card">
+            <div class="form-grid">
+              <label>WhatsApp empresa<input name="whatsapp" placeholder="569XXXXXXXX"></label>
+              <label>Correo ventas<input name="email" placeholder="ventas@empresa.cl"></label>
+              <label>Margen sugerido %<input name="margen" type="number" min="0" value="0"></label>
+              <label>Texto pie cotización<input name="footer" placeholder="Precios sujetos a stock y confirmación"></label>
+            </div>
+            <button class="btn primary" type="submit">Guardar configuración</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="reportes" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Dashboard comercial</span>
+          <h2>Reportes de ventas, vendedores y cotizaciones</h2>
+        </div>
+        <button id="downloadCsv" class="btn">Descargar CSV</button>
+      </div>
+      <div class="dashboard">
+        <article><span>Cotizaciones</span><strong id="reportQuotes">0</strong></article>
+        <article><span>Ventas cerradas</span><strong id="reportSales">0</strong></article>
+        <article><span>Total cotizado</span><strong id="reportTotal">$0</strong></article>
+        <article><span>Ticket promedio</span><strong id="reportAvg">$0</strong></article>
+      </div>
+      <div class="report-grid">
+        <div class="chart-card">
+          <h3>Ranking por vendedor</h3>
+          <div id="sellerBars" class="bars"></div>
+        </div>
+        <div class="chart-card">
+          <h3>Últimas gestiones</h3>
+          <div id="lastActivity" class="activity"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta">
+      <h2>Propuesta para Juan: una plataforma comercial para vender madera y arcillas en todo Chile.</h2>
+      <p>La versión demo ya permite mostrar catálogo, cotizar, controlar vendedores, subir Excel y revisar reportes. La versión productiva se puede conectar a Supabase, Firebase, WhatsApp Business, correo automático y pasarela de pago.</p>
+      <a href="#admin" class="btn primary">Ver panel administrador</a>
+    </section>
+  </main>
+
+  <footer>
+    <b>San Juan Madera APP</b>
+    <span>Demo GitHub Pages - Catálogo, cotizaciones y panel administrador.</span>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="data/preload.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

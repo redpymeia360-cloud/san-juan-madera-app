@@ -1,0 +1,16 @@
+{
+  "name": "San Juan Madera APP",
+  "short_name": "SanJuanAPP",
+  "description": "Catálogo, cotizador, vendedores y panel administrador para venta de madera en Chile.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1f1408",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
